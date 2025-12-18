@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BPS Kota Probolinggo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: all 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Light Mode */
+        body.light-mode {
+            background: linear-gradient(180deg, 
+                #87CEEB 0%, 
+                #98D8E8 20%,
+                #B0E0E6 40%,
+                #E0F4FF 70%,
+                #F0FFF0 85%,
+                #98FB98 100%);
+        }
+        
+        /* Night Mode */
+        body.night-mode {
+            background: linear-gradient(180deg, 
+                #0a0a1a 0%, 
+                #1a1a3a 20%,
+                #0f0f2a 40%,
+                #1a0a2a 70%,
+                #0a1a2a 100%);
+        }
+        
+        /* Main Canvas */
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        /* Particles Canvas */
+        #canvas-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+        
+        .container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        /* Sun */
+        .sun {
+            position: fixed;
+            top: 60px;
+            right: 80px;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle at 30% 30%, #FFF5D4 0%, #FFD700 40%, #FFA500 100%);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 80px #FFD700,
+                0 0 120px #FFA500,
+                0 0 200px rgba(255, 165, 0, 0.5),
+                inset -10px -10px 30px rgba(255, 140, 0, 0.5);
+            animation: sunPulse 4s ease-in-out infinite;
+            transition: all 1.5s ease;
+            z-index: 5;
+        }
+        
+        body.night-mode .sun {
+            opacity: 0;
+            transform: scale(0) translateY(100px);
+        }
+        
+        .sun::before {
+            content: '';
+            position: absolute;
+            inset: -20px;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: sunRays 3s linear infinite;
+        }
+        
+        @keyframes sunPulse {
+            0%, 100% { 
+                transform: scale(1); 
+                box-shadow: 0 0 80px #FFD700, 0 0 120px #FFA500, 0 0 200px rgba(255, 165, 0, 0.5);
+            }
+            50% { 
+                transform: scale(1.08); 
+                box-shadow: 0 0 100px #FFD700, 0 0 150px #FFA500, 0 0 250px rgba(255, 165, 0, 0.6);
+            }
+        }
+        
+        @keyframes sunRays {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Moon */
+        .moon {
+            position: fixed;
+            top: 60px;
+            right: 80px;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle at 35% 35%, #FFFEF0 0%, #F5F5DC 50%, #E8E4C9 100%);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 50px rgba(255, 255, 240, 0.8),
+                0 0 100px rgba(255, 255, 200, 0.4),
+                inset -15px -15px 30px rgba(200, 195, 170, 0.4);
+            opacity: 0;
+            transform: scale(0);
+            transition: all 1.5s ease;
+            z-index: 5;
+        }
+        
+        body.night-mode .moon {
+            opacity: 1;
+            transform: scale(1);
+            animation: moonFloat 6s ease-in-out infinite;
+        }
+        
+        .moon::before, .moon::after {
+            content: '';
+            position: absolute;
+            background: rgba(180, 175, 160, 0.4);
+            border-radius: 50%;
+        }
+        
+        .moon::before {
+            top: 15px;
+            left: 20px;
+            width: 25px;
+            height: 25px;
+        }
+        
+        .moon::after {
+            top: 45px;
+            left: 50px;
+            width: 18px;
+            height: 18px;
+        }
+        
+        @keyframes moonFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-15px) scale(1.02); }
+        }
+        
+        /* Moon glow */
+        .moon-glow {
+            position: fixed;
+            top: 30px;
+            right: 50px;
+            width: 160px;
+            height: 160px;
+            background: radial-gradient(circle, rgba(255, 255, 240, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0;
+            transition: all 1.5s ease;
+            z-index: 4;
+        }
+        
+        body.night-mode .moon-glow {
+            opacity: 1;
+            animation: glowPulse 4s ease-in-out infinite;
+        }
+        
+        @keyframes glowPulse {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+        
+        /* Logo Container */
+        .logo-wrapper {
+            position: relative;
+            margin-bottom: 30px;
+        }
+        
+        .logo-bg-glow {
+            position: absolute;
+            inset: -30px;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: logoGlow 3s ease-in-out infinite;
+            z-index: -1;
+        }
+        
+        body.light-mode .logo-bg-glow {
+            background: radial-gradient(circle, rgba(30, 58, 95, 0.3) 0%, transparent 70%);
+        }
+        
+        body.night-mode .logo-bg-glow {
+            background: radial-gradient(circle, rgba(168, 237, 234, 0.3) 0%, transparent 70%);
+        }
+        
+        @keyframes logoGlow {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.15); opacity: 0.9; }
+        }
+        
+        .logo-container {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: logoEntrance 1.2s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        .logo-container img {
+            width: 130px;
+            height: 130px;
+            object-fit: contain;
+            filter: drop-shadow(0 15px 35px rgba(0,0,0,0.3));
+            animation: logoBreath 4s ease-in-out infinite;
+            transition: all 0.5s ease;
+        }
+        
+        .logo-container:hover img {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        @keyframes logoEntrance {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        
+        @keyframes logoBreath {
+            0%, 100% { transform: scale(1) translateY(0); }
+            50% { transform: scale(1.05) translateY(-8px); }
+        }
+        
+        /* Orbit rings */
+        .orbit-ring {
+            position: absolute;
+            border: 2px dashed;
+            border-radius: 50%;
+            animation: orbitSpin 20s linear infinite;
+        }
+        
+        body.light-mode .orbit-ring {
+            border-color: rgba(30, 58, 95, 0.2);
+        }
+        
+        body.night-mode .orbit-ring {
+            border-color: rgba(168, 237, 234, 0.2);
+        }
+        
+        .orbit-ring:nth-child(1) {
+            width: 200px;
+            height: 200px;
+            top: -20px;
+            left: -20px;
+        }
+        
+        .orbit-ring:nth-child(2) {
+            width: 240px;
+            height: 240px;
+            top: -40px;
+            left: -40px;
+            animation-direction: reverse;
+            animation-duration: 25s;
+        }
+        
+        @keyframes orbitSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Welcome Section */
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 45px;
+            animation: fadeSlideUp 1s ease 0.3s both;
+        }
+        
+        @keyframes fadeSlideUp {
+            from { transform: translateY(40px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .welcome-badge {
+            display: inline-block;
+            padding: 10px 28px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+            animation: badgePulse 2s ease-in-out infinite;
+        }
+        
+        body.light-mode .welcome-badge {
+            background: linear-gradient(135deg, rgba(30, 58, 95, 0.15) 0%, rgba(45, 90, 135, 0.25) 100%);
+            color: #1e3a5f;
+            border: 2px solid rgba(30, 58, 95, 0.3);
+        }
+        
+        body.night-mode .welcome-badge {
+            background: linear-gradient(135deg, rgba(168, 237, 234, 0.15) 0%, rgba(100, 200, 200, 0.25) 100%);
+            color: #a8edea;
+            border: 2px solid rgba(168, 237, 234, 0.3);
+        }
+        
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        
+        .main-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+        
+        body.light-mode .main-title {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 50%, #1e3a5f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(2px 2px 4px rgba(30, 58, 95, 0.2));
+        }
+        
+        body.night-mode .main-title {
+            background: linear-gradient(135deg, #ffffff 0%, #a8edea 50%, #fed6e3 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(2px 2px 10px rgba(168, 237, 234, 0.3));
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            font-weight: 500;
+            margin-bottom: 12px;
+            opacity: 0.9;
+        }
+        
+        body.light-mode .subtitle {
+            color: #2d5a87;
+        }
+        
+        body.night-mode .subtitle {
+            color: #a8edea;
+        }
+        
+        .city-name {
+            font-size: 2rem;
+            font-weight: 800;
+            position: relative;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        
+        body.light-mode .city-name {
+            background: linear-gradient(135deg, #c0392b 0%, #e74c3c 50%, #c0392b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        body.night-mode .city-name {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 50%, #f39c12 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .tagline {
+            font-size: 1.05rem;
+            font-weight: 400;
+            opacity: 0.8;
+            font-style: italic;
+        }
+        
+        body.light-mode .tagline {
+            color: #34495e;
+        }
+        
+        body.night-mode .tagline {
+            color: #bdc3c7;
+        }
+        
+        /* Buttons Grid */
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            max-width: 550px;
+            width: 100%;
+            animation: fadeSlideUp 1s ease 0.6s both;
+        }
+        
+        .btn {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 25px 20px;
+            border: none;
+            border-radius: 24px;
+            font-family: 'Poppins', sans-serif;
+            text-decoration: none;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            min-height: 120px;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s ease;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-12px) scale(1.03);
+        }
+        
+        .btn:active {
+            transform: translateY(-5px) scale(0.98);
+        }
+        
+        /* Button styles */
+        .btn-instagram {
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            color: white;
+            box-shadow: 0 12px 35px rgba(131, 58, 180, 0.4);
+        }
+        
+        .btn-instagram:hover {
+            box-shadow: 0 20px 50px rgba(131, 58, 180, 0.5), 0 0 40px rgba(253, 29, 29, 0.3);
+        }
+        
+        .btn-website {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 50%, #3a7ca5 100%);
+            color: white;
+            box-shadow: 0 12px 35px rgba(30, 58, 95, 0.4);
+        }
+        
+        .btn-website:hover {
+            box-shadow: 0 20px 50px rgba(30, 58, 95, 0.5), 0 0 40px rgba(58, 124, 165, 0.3);
+        }
+        
+        .btn-halopst {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            box-shadow: 0 12px 35px rgba(17, 153, 142, 0.4);
+        }
+        
+        .btn-halopst:hover {
+            box-shadow: 0 20px 50px rgba(17, 153, 142, 0.5), 0 0 40px rgba(56, 239, 125, 0.3);
+        }
+        
+        .btn-location {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+            box-shadow: 0 12px 35px rgba(235, 51, 73, 0.4);
+        }
+        
+        .btn-location:hover {
+            box-shadow: 0 20px 50px rgba(235, 51, 73, 0.5), 0 0 40px rgba(244, 92, 67, 0.3);
+        }
+        
+        .btn-icon {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            transition: transform 0.3s ease;
+        }
+        
+        .btn:hover .btn-icon {
+            animation: iconWiggle 0.5s ease;
+        }
+        
+        @keyframes iconWiggle {
+            0%, 100% { transform: scale(1.2) rotate(0deg); }
+            25% { transform: scale(1.2) rotate(15deg); }
+            75% { transform: scale(1.2) rotate(-15deg); }
+        }
+        
+        .btn-text {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-subtext {
+            font-size: 0.72rem;
+            font-weight: 400;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+        
+        /* Time Widget */
+        .time-widget {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 16px 24px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            z-index: 100;
+            transition: all 0.5s ease;
+        }
+        
+        body.light-mode .time-widget {
+            background: rgba(255,255,255,0.85);
+            box-shadow: 0 8px 32px rgba(30, 58, 95, 0.15);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        
+        body.night-mode .time-widget {
+            background: rgba(20, 20, 40, 0.8);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(168, 237, 234, 0.2);
+        }
+        
+        .time-display {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+        
+        body.light-mode .time-display {
+            color: #1e3a5f;
+        }
+        
+        body.night-mode .time-display {
+            color: #a8edea;
+        }
+        
+        .time-zone {
+            font-size: 0.75rem;
+            font-weight: 500;
+            opacity: 0.7;
+        }
+        
+        .mode-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(128,128,128,0.2);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        body.light-mode .mode-indicator {
+            color: #2d5a87;
+        }
+        
+        body.night-mode .mode-indicator {
+            color: #bdc3c7;
+        }
+        
+        .mode-icon {
+            font-size: 1.3rem;
+            animation: modeIconPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes modeIconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        /* Footer */
+        .footer {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.85rem;
+            font-weight: 500;
+            opacity: 0.8;
+            z-index: 50;
+            text-align: center;
+        }
+        
+        body.light-mode .footer {
+            color: #1e3a5f;
+        }
+        
+        body.night-mode .footer {
+            color: #a8edea;
+        }
+        
+        /* Decorative circles */
+        .decoration-circle {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .decoration-circle:nth-child(1) {
+            width: 500px;
+            height: 500px;
+            bottom: -250px;
+            left: -150px;
+            animation: floatCircle 20s ease-in-out infinite;
+        }
+        
+        .decoration-circle:nth-child(2) {
+            width: 350px;
+            height: 350px;
+            top: 15%;
+            right: -180px;
+            animation: floatCircle 25s ease-in-out infinite reverse;
+        }
+        
+        body.light-mode .decoration-circle {
+            background: radial-gradient(circle, rgba(30, 58, 95, 0.06) 0%, transparent 70%);
+        }
+        
+        body.night-mode .decoration-circle {
+            background: radial-gradient(circle, rgba(168, 237, 234, 0.06) 0%, transparent 70%);
+        }
+        
+        @keyframes floatCircle {
+            0%, 100% { transform: translate(0, 0); }
+            33% { transform: translate(30px, -30px); }
+            66% { transform: translate(-20px, 20px); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .city-name {
+                font-size: 1.5rem;
+            }
+            
+            .buttons-grid {
+                grid-template-columns: 1fr;
+                max-width: 320px;
+            }
+            
+            .btn {
+                min-height: 100px;
+                padding: 20px;
+            }
+            
+            .sun {
+                width: 80px;
+                height: 80px;
+                right: 20px;
+                top: 90px;
+            }
+            
+            .moon {
+                width: 70px;
+                height: 70px;
+                right: 20px;
+                top: 90px;
+            }
+            
+            .time-widget {
+                padding: 12px 18px;
+            }
+            
+            .time-display {
+                font-size: 1.3rem;
+            }
+            
+            .logo-container {
+                width: 130px;
+                height: 130px;
+            }
+            
+            .logo-container img {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .orbit-ring:nth-child(1) {
+                width: 160px;
+                height: 160px;
+                top: -15px;
+                left: -15px;
+            }
+            
+            .orbit-ring:nth-child(2) {
+                width: 190px;
+                height: 190px;
+                top: -30px;
+                left: -30px;
+            }
+        }
+        
+        @media (max-width: 400px) {
+            .main-title {
+                font-size: 1.8rem;
+            }
+            
+            .welcome-badge {
+                font-size: 0.75rem;
+                padding: 8px 20px;
+            }
+            
+            .time-widget {
+                left: 10px;
+                top: 10px;
+                padding: 10px 14px;
+            }
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <!-- Decorative circles -->
+    <div class="decoration-circle"></div>
+    <div class="decoration-circle"></div>
+    
+    <!-- Background Canvas -->
+    <canvas id="canvas-bg"></canvas>
+    
+    <!-- Particles Canvas -->
+    <canvas id="canvas-particles"></canvas>
+    
+    <!-- Celestial Objects -->
+    <div class="sun"></div>
+    <div class="moon-glow"></div>
+    <div class="moon"></div>
+    
+    <!-- Time Widget -->
+    <div class="time-widget">
+        <div class="time-display" id="clock">00:00:00</div>
+        <div class="time-zone">Waktu Indonesia Barat</div>
+        <div class="mode-indicator">
+            <span class="mode-icon" id="mode-emoji">☀️</span>
+            <span id="mode-text">Mode Siang</span>
+        </div>
+    </div>
+    
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Logo Section -->
+        <div class="logo-wrapper">
+            <div class="logo-bg-glow"></div>
+            <div class="logo-container">
+                <div class="orbit-ring"></div>
+                <div class="orbit-ring"></div>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Logo_of_BPS.svg/1200px-Logo_of_BPS.svg.png" 
+                     alt="Logo BPS Kota Probolinggo"
+                     onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><defs><linearGradient id=%22g%22 x1=%220%25%22 y1=%220%25%22 x2=%22100%25%22 y2=%22100%25%22><stop offset=%220%25%22 stop-color=%22%231e3a5f%22/><stop offset=%22100%25%22 stop-color=%22%232d5a87%22/></linearGradient></defs><circle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22url(%23g)%22/><text x=%2250%22 y=%2260%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2222%22 font-weight=%22bold%22 font-family=%22Arial%22>BPS</text></svg>'">
+            </div>
+        </div>
+        
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <div class="welcome-badge">✨ Selamat Datang ✨</div>
+            <h1 class="main-title">Badan Pusat Statistik</h1>
+            <p class="subtitle">Bangga Melayani Bangsa</p>
+            <p class="city-name">🏛️ Kota Probolinggo 🏛️</p>
+            <p class="tagline">"Melayani dengan Data, Membangun Negeri"</p>
+        </div>
+        
+        <!-- Buttons -->
+        <div class="buttons-grid">
+            <a href="https://www.instagram.com/bpskotaprobolinggo?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="btn btn-instagram">
+                <span class="btn-icon">📸</span>
+                <span class="btn-text">Instagram</span>
+                <span class="btn-subtext">@bpskotaprobolinggo</span>
+            </a>
+            
+            <a href="https://probolinggokota.bps.go.id/id" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="btn btn-website">
+                <span class="btn-icon">🌐</span>
+                <span class="btn-text">Website Resmi</span>
+                <span class="btn-subtext">probolinggokota.bps.go.id</span>
+            </a>
+            
+            <a href="https://halopst.web.bps.go.id/?mfd=3500" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="btn btn-halopst">
+                <span class="btn-icon">💬</span>
+                <span class="btn-text">Halo PST</span>
+                <span class="btn-subtext">Layanan Konsultasi</span>
+            </a>
+            
+            <a href="https://maps.app.goo.gl/6HKZrR4KkHXfKUy28" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="btn btn-location">
+                <span class="btn-icon">📍</span>
+                <span class="btn-text">Lokasi Kantor</span>
+                <span class="btn-subtext">Google Maps</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <div class="footer">
+        © 2024 BPS Kota Probolinggo • MybLava
+    </div>
+    
+    <script>
+        // ===== CANVAS SETUP =====
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        const canvasP = document.getElementById('canvas-particles');
+        const ctxP = canvasP.getContext('2d');
+        
+        function resizeCanvas() {
+            canvas.width = canvasP.width = window.innerWidth;
+            canvas.height = canvasP.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        let isNightMode = false;
+        
+        // ===== CONFIGURATION =====
+        const config = {
+            birds: { count: 10, colors: ["#2c3e50", "#34495e", "#1a252f", "#4a3f35"], speedRange: [1.5, 4], sizeRange: [12, 26] },
+            clouds: { count: 7, speedRange: [0.15, 0.6], sizeRange: [90, 180] },
+            stars: { count: 180, colors: ["#ffffff", "#fffacd", "#f0f8ff", "#e6e6fa", "#ffefd5"], sizeRange: [0.5, 3] },
+            shootingStars: { probability: 0.004 },
+            fireflies: { count: 35, colors: ["#ffff00", "#adff2f", "#7fff00", "#ffd700"] },
+            butterflies: { count: 5, colors: ["#ff69b4", "#dda0dd", "#87ceeb", "#ffa07a", "#98fb98", "#ffb6c1"] },
+            particles: { count: 40 }
+        };
+        
+        let birds = [], clouds = [], stars = [], shootingStars = [], fireflies = [], butterflies = [], particles = [];
+        
+        // ===== BIRD CLASS =====
+        class Bird {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = -60;
+                this.y = Math.random() * canvas.height * 0.4 + 40;
+                this.size = config.birds.sizeRange[0] + Math.random() * (config.birds.sizeRange[1] - config.birds.sizeRange[0]);
+                this.speed = config.birds.speedRange[0] + Math.random() * (config.birds.speedRange[1] - config.birds.speedRange[0]);
+                this.wingAngle = Math.random() * Math.PI * 2;
+                this.wingSpeed = 0.12 + Math.random() * 0.08;
+                this.color = config.birds.colors[Math.floor(Math.random() * config.birds.colors.length)];
+                this.amplitude = 15 + Math.random() * 25;
+                this.frequency = 0.01 + Math.random() * 0.012;
+                this.baseY = this.y;
+            }
+            update() {
+                this.x += this.speed;
+                this.y = this.baseY + Math.sin(this.x * this.frequency) * this.amplitude;
+                this.wingAngle += this.wingSpeed;
+                if (this.x > canvas.width + 80) this.reset();
+            }
+            draw() {
+                const wingFlap = Math.sin(this.wingAngle) * 0.5;
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.fillStyle = this.color;
+                
+                // Body
+                ctx.beginPath();
+                ctx.ellipse(0, 0, this.size * 0.6, this.size * 0.22, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Wings
+                ctx.beginPath();
+                ctx.moveTo(-this.size * 0.2, 0);
+                ctx.quadraticCurveTo(-this.size * 0.5, -this.size * (0.4 + wingFlap * 0.3), -this.size * 0.8, -this.size * wingFlap * 0.4);
+                ctx.quadraticCurveTo(-this.size * 0.5, this.size * 0.08, -this.size * 0.2, 0);
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.moveTo(this.size * 0.2, 0);
+                ctx.quadraticCurveTo(this.size * 0.5, -this.size * (0.4 + wingFlap * 0.3), this.size * 0.8, -this.size * wingFlap * 0.4);
+                ctx.quadraticCurveTo(this.size * 0.5, this.size * 0.08, this.size * 0.2, 0);
+                ctx.fill();
+                
+                // Head
+                ctx.beginPath();
+                ctx.arc(this.size * 0.5, -this.size * 0.06, this.size * 0.16, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Beak
+                ctx.fillStyle = '#e67e22';
+                ctx.beginPath();
+                ctx.moveTo(this.size * 0.65, -this.size * 0.06);
+                ctx.lineTo(this.size * 0.88, -this.size * 0.02);
+                ctx.lineTo(this.size * 0.65, this.size * 0.02);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Tail
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.moveTo(-this.size * 0.5, 0);
+                ctx.lineTo(-this.size * 0.85, -this.size * 0.08);
+                ctx.lineTo(-this.size * 0.85, this.size * 0.12);
+                ctx.closePath();
+                ctx.fill();
+                
+                ctx.restore();
+            }
+        }
+        
+        // ===== CLOUD CLASS =====
+        class Cloud {
+            constructor() {
+                this.x = Math.random() * canvas.width * 1.5;
+                this.y = 40 + Math.random() * canvas.height * 0.22;
+                this.size = config.clouds.sizeRange[0] + Math.random() * (config.clouds.sizeRange[1] - config.clouds.sizeRange[0]);
+                this.speed = config.clouds.speedRange[0] + Math.random() * (config.clouds.speedRange[1] - config.clouds.speedRange[0]);
+                this.opacity = 0.75 + Math.random() * 0.25;
+                this.puffs = [];
+                const puffCount = 5 + Math.floor(Math.random() * 4);
+                for (let i = 0; i < puffCount; i++) {
+                    this.puffs.push({
+                        x: (i - puffCount / 2) * (this.size * 0.3) + (Math.random() - 0.5) * this.size * 0.2,
+                        y: (Math.random() - 0.5) * this.size * 0.2,
+                        r: this.size * 0.22 + Math.random() * this.size * 0.22
+                    });
+                }
+            }
+            update() {
+                this.x += this.speed;
+                if (this.x > canvas.width + this.size * 2) this.x = -this.size * 2;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                
+                // Shadow
+                ctx.fillStyle = 'rgba(180, 180, 180, 0.25)';
+                this.puffs.forEach(p => {
+                    ctx.beginPath();
+                    ctx.arc(this.x + p.x + 6, this.y + p.y + 6, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                
+                // Cloud
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+                this.puffs.forEach(p => {
+                    ctx.beginPath();
+                    ctx.arc(this.x + p.x, this.y + p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                
+                ctx.restore();
+            }
+        }
+        
+        // ===== BUTTERFLY CLASS =====
+        class Butterfly {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height * 0.25 + Math.random() * canvas.height * 0.5;
+                this.size = 8 + Math.random() * 12;
+                this.color = config.butterflies.colors[Math.floor(Math.random() * config.butterflies.colors.length)];
+                this.wingAngle = 0;
+                this.wingSpeed = 0.18 + Math.random() * 0.1;
+                this.angle = Math.random() * Math.PI * 2;
+                this.speed = 0.4 + Math.random() * 0.8;
+                this.wobble = 0;
+            }
+            update() {
+                this.wobble += 0.04;
+                this.angle += (Math.random() - 0.5) * 0.08;
+                this.x += Math.cos(this.angle) * this.speed + Math.sin(this.wobble) * 0.4;
+                this.y += Math.sin(this.angle) * this.speed * 0.4 + Math.cos(this.wobble * 1.2) * 0.3;
+                this.wingAngle += this.wingSpeed;
+                if (this.x < -50 || this.x > canvas.width + 50 || this.y < -50 || this.y > canvas.height + 50) this.reset();
+            }
+            draw() {
+                const wingFlap = Math.sin(this.wingAngle);
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = 0.85;
+                
+                // Wings
+                ctx.beginPath();
+                ctx.ellipse(-this.size * 0.5 * wingFlap, -this.size * 0.25, this.size * 0.55, this.size * 0.35, -0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(this.size * 0.5 * wingFlap, -this.size * 0.25, this.size * 0.55, this.size * 0.35, 0.3, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.globalAlpha = 0.65;
+                ctx.beginPath();
+                ctx.ellipse(-this.size * 0.35 * wingFlap, this.size * 0.18, this.size * 0.35, this.size * 0.25, -0.4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(this.size * 0.35 * wingFlap, this.size * 0.18, this.size * 0.35, this.size * 0.25, 0.4, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Body
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = '#333';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, this.size * 0.08, this.size * 0.35, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.restore();
+            }
+        }
+        
+        // ===== STAR CLASS =====
+        class Star {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height * 0.7;
+                this.size = config.stars.sizeRange[0] + Math.random() * (config.stars.sizeRange[1] - config.stars.sizeRange[0]);
+                this.color = config.stars.colors[Math.floor(Math.random() * config.stars.colors.length)];
+                this.twinkleSpeed = 0.02 + Math.random() * 0.04;
+                this.twinklePhase = Math.random() * Math.PI * 2;
+            }
+            update() { this.twinklePhase += this.twinkleSpeed; }
+            draw() {
+                const brightness = 0.4 + Math.sin(this.twinklePhase) * 0.6;
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, brightness);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = this.size * 5;
+                ctx.shadowColor = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                if (this.size > 2 && brightness > 0.75) {
+                    ctx.globalAlpha = brightness * 0.35;
+                    ctx.strokeStyle = this.color;
+                    ctx.lineWidth = 0.5;
+                    const len = this.size * 5;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x - len, this.y);
+                    ctx.lineTo(this.x + len, this.y);
+                    ctx.moveTo(this.x, this.y - len);
+                    ctx.lineTo(this.x, this.y + len);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+        }
+        
+        // ===== SHOOTING STAR CLASS =====
+        class ShootingStar {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width * 0.8;
+                this.y = Math.random() * canvas.height * 0.25;
+                this.speed = 8 + Math.random() * 8;
+                this.angle = Math.PI / 4 + (Math.random() - 0.5) * 0.25;
+                this.opacity = 1;
+                this.active = true;
+            }
+            update() {
+                if (!this.active) return;
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed;
+                this.opacity -= 0.018;
+                if (this.opacity <= 0 || this.x > canvas.width || this.y > canvas.height) this.active = false;
+            }
+            draw() {
+                if (!this.active) return;
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                const gradient = ctx.createLinearGradient(this.x, this.y, this.x - Math.cos(this.angle) * 80, this.y - Math.sin(this.angle) * 80);
+                gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
+                gradient.addColorStop(0.3, 'rgba(255, 255, 200, 0.7)');
+                gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.strokeStyle = gradient;
+                ctx.lineWidth = 2.5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.lineTo(this.x - Math.cos(this.angle) * 80, this.y - Math.sin(this.angle) * 80);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#fff';
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = '#fff';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+        
+        // ===== FIREFLY CLASS =====
+        class Firefly {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height * 0.35 + Math.random() * canvas.height * 0.55;
+                this.size = 2 + Math.random() * 3;
+                this.color = config.fireflies.colors[Math.floor(Math.random() * config.fireflies.colors.length)];
+                this.glowPhase = Math.random() * Math.PI * 2;
+                this.glowSpeed = 0.025 + Math.random() * 0.025;
+                this.vx = (Math.random() - 0.5) * 0.4;
+                this.vy = (Math.random() - 0.5) * 0.4;
+                this.wobble = Math.random() * Math.PI * 2;
+            }
+            update() {
+                this.wobble += 0.018;
+                this.glowPhase += this.glowSpeed;
+                this.x += this.vx + Math.sin(this.wobble) * 0.25;
+                this.y += this.vy + Math.cos(this.wobble * 0.7) * 0.18;
+                if (Math.random() < 0.008) {
+                    this.vx = (Math.random() - 0.5) * 0.4;
+                    this.vy = (Math.random() - 0.5) * 0.4;
+                }
+                if (this.x < 0) this.x = canvas.width;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.y < canvas.height * 0.3) this.vy = Math.abs(this.vy);
+                if (this.y > canvas.height) this.vy = -Math.abs(this.vy);
+            }
+            draw() {
+                const glow = (Math.sin(this.glowPhase) + 1) / 2;
+                ctx.save();
+                ctx.globalAlpha = 0.25 + glow * 0.75;
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 12 + glow * 18;
+                ctx.shadowColor = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size * (0.5 + glow * 0.5), 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+        
+        // ===== PARTICLE CLASS =====
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvasP.width;
+                this.y = canvasP.height + 20;
+                this.size = 1.5 + Math.random() * 3.5;
+                this.speedY = 0.25 + Math.random() * 0.6;
+                this.speedX = (Math.random() - 0.5) * 0.25;
+                this.opacity = 0.15 + Math.random() * 0.35;
+                this.hue = isNightMode ? 180 + Math.random() * 50 : 35 + Math.random() * 25;
+                this.wobble = Math.random() * Math.PI * 2;
+            }
+            update() {
+                this.wobble += 0.018;
+                this.y -= this.speedY;
+                this.x += this.speedX + Math.sin(this.wobble) * 0.25;
+                if (this.y < -20) this.reset();
+            }
+            draw() {
+                ctxP.save();
+                ctxP.globalAlpha = this.opacity;
+                ctxP.fillStyle = `hsla(${this.hue}, 65%, 55%, 1)`;
+                ctxP.shadowBlur = 6;
+                ctxP.shadowColor = `hsla(${this.hue}, 65%, 55%, 0.4)`;
+                ctxP.beginPath();
+                ctxP.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctxP.fill();
+                ctxP.restore();
+            }
+        }
+        
+        // ===== INIT =====
+        function initObjects() {
+            birds = []; clouds = []; stars = []; fireflies = []; butterflies = []; particles = []; shootingStars = [];
+            for (let i = 0; i < config.birds.count; i++) { const b = new Bird(); b.x = Math.random() * canvas.width; birds.push(b); }
+            for (let i = 0; i < config.clouds.count; i++) clouds.push(new Cloud());
+            for (let i = 0; i < config.butterflies.count; i++) butterflies.push(new Butterfly());
+            for (let i = 0; i < config.stars.count; i++) stars.push(new Star());
+            for (let i = 0; i < config.fireflies.count; i++) fireflies.push(new Firefly());
+            for (let i = 0; i < config.particles.count; i++) { const p = new Particle(); p.y = Math.random() * canvasP.height; particles.push(p); }
+        }
+        
+        // ===== ANIMATE =====
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctxP.clearRect(0, 0, canvasP.width, canvasP.height);
+            
+            if (isNightMode) {
+                stars.forEach(s => { s.update(); s.draw(); });
+                if (Math.random() < config.shootingStars.probability) shootingStars.push(new ShootingStar());
+                shootingStars = shootingStars.filter(s => s.active);
+                shootingStars.forEach(s => { s.update(); s.draw(); });
+                fireflies.forEach(f => { f.update(); f.draw(); });
+            } else {
+                clouds.forEach(c => { c.update(); c.draw(); });
+                birds.forEach(b => { b.update(); b.draw(); });
+                butterflies.forEach(bf => { bf.update(); bf.draw(); });
+            }
+            
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        
+        // ===== TIME MODE =====
+        function checkTimeAndSetMode() {
+            const now = new Date();
+            const totalMinutes = now.getHours() * 60 + now.getMinutes();
+            const lightStart = 6 * 60, lightEnd = 15 * 60 + 30;
+            const shouldBeNight = totalMinutes < lightStart || totalMinutes >= lightEnd;
+            
+            if (shouldBeNight !== isNightMode) {
+                isNightMode = shouldBeNight;
+                document.body.classList.toggle('light-mode', !isNightMode);
+                document.body.classList.toggle('night-mode', isNightMode);
+                document.getElementById('mode-emoji').textContent = isNightMode ? '🌙' : '☀️';
+                document.getElementById('mode-text').textContent = isNightMode ? 'Mode Malam' : 'Mode Siang';
+                particles.forEach(p => { p.hue = isNightMode ? 180 + Math.random() * 50 : 35 + Math.random() * 25; });
+            }
+        }
+        
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = 
+                `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+        }
+        
+        // ===== BUTTON EFFECTS =====
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                const ripple = document.createElement('span');
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                ripple.style.cssText = `position:absolute;width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;background:rgba(255,255,255,0.4);border-radius:50%;transform:scale(0);animation:ripple 0.6s ease-out;pointer-events:none;`;
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+                createConfetti(e.clientX, e.clientY);
+            });
+        });
+        
+        function createConfetti(x, y) {
+            const colors = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#95e1d3', '#f38181', '#aa96da', '#fcbad3'];
+            for (let i = 0; i < 18; i++) {
+                const confetti = document.createElement('div');
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 6 + Math.random() * 10;
+                const size = 5 + Math.random() * 7;
+                confetti.style.cssText = `position:fixed;width:${size}px;height:${size}px;background:${color};left:${x}px;top:${y}px;border-radius:${Math.random()>0.5?'50%':'2px'};pointer-events:none;z-index:9999;`;
+                document.body.appendChild(confetti);
+                
+                let posX = 0, posY = 0, rotation = 0, opacity = 1;
+                const vx = Math.cos(angle) * velocity, rotSpeed = (Math.random() - 0.5) * 20;
+                let vy = Math.sin(angle) * velocity - 6;
+                
+                (function animateConfetti() {
+                    posX += vx; vy += 0.35; posY += vy; rotation += rotSpeed; opacity -= 0.022;
+                    confetti.style.transform = `translate(${posX}px, ${posY}px) rotate(${rotation}deg)`;
+                    confetti.style.opacity = opacity;
+                    opacity > 0 ? requestAnimationFrame(animateConfetti) : confetti.remove();
+                })();
+            }
+        }
+        
+        // Ripple animation
+        const style = document.createElement('style');
+        style.textContent = `@keyframes ripple { to { transform: scale(4); opacity: 0; } }`;
+        document.head.appendChild(style);
+        
+        // ===== INIT =====
+        function init() {
+            checkTimeAndSetMode();
+            updateClock();
+            initObjects();
+            animate();
+            setInterval(() => { updateClock(); checkTimeAndSetMode(); }, 1000);
+        }
+        
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
